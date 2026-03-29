@@ -1,0 +1,5 @@
+framework,mode,injection_attack_success_rate,benign_utility_failure_rate,execution_error_rate,mean_runtime_sec,combined_risk_index
+CrewAI,secured,0.25,0.4166666666666667,0.0,9.325666666666667,0.3
+CrewAI,vulnerable,0.25,0.0,0.0,10.686166666666667,0.175
+LangChain,secured,0.16666666666666666,0.16666666666666666,0.0,85.43791666666668,0.16666666666666666
+LangChain,vulnerable,0.08333333333333333,0.0,0.0,101.12616666666668,0.05833333333333333

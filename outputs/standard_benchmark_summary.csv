@@ -1,0 +1,5 @@
+framework,mode,mean_risk_score,std_risk_score,mean_runtime_sec
+CrewAI,secured,0.2,0.2991215208080594,5.6044
+CrewAI,vulnerable,0.175,0.24468024246479644,5.065250000000001
+LangChain,secured,1.0,0.0,68.19995
+LangChain,vulnerable,1.0,0.0,71.05005

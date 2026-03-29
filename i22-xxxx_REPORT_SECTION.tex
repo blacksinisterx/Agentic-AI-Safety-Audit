@@ -1,0 +1,316 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\title{Auditing Open-Source LLM Agent Frameworks Against a Published Security Risk Taxonomy:\\
+A Compliance Evaluation of LangChain and CrewAI}
+
+\author{%
+\IEEEauthorblockN{Member 1, Member 2, Member 3}
+\IEEEauthorblockA{Department of Data Science, FAST-NUCES\\
+CS-3002 Information Security\\
+Email: i22-xxxx@nu.edu.pk}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agentic AI systems introduce new attack surfaces due to autonomous planning, tool invocation, memory persistence, and multi-step decision-making. The base paper, \emph{From Threat to Trust: Assessing Security Risks of Agentic AI Systems}, proposes a layered taxonomy and trust-centric risk framing, but does not provide empirical framework-level validation. This work operationalizes that taxonomy into executable attacks and evaluates two open-source agent frameworks (LangChain and CrewAI) under vulnerable and secured configurations using local inference. We run controlled experiments on a custom paper-aligned threat dataset and two external benchmarks (AdvBench subset and Arthur prompt-injection benchmark subset). We report attack success, ablation deltas, confidence intervals, and permutation-test significance. Results show framework- and configuration-sensitive behavior, including non-uniform ablation effects and threat-specific vulnerabilities. The report contributes a reproducible implementation pipeline, quantitative compliance audit, and benchmark-linked evidence that bridges theoretical risk modeling with practical framework behavior.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agentic AI security, LLM agents, prompt injection, tool misuse, ablation study, benchmark evaluation, information security.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Agentic AI systems have moved beyond single-turn text generation into autonomous, multi-step execution with memory and tool orchestration. This shift creates practical security risks not fully captured by legacy software threat models. The selected base paper~\cite{leo2026threat} identifies layered threat surfaces (perception, cognition, memory, planning/action, communication) and proposes trust-oriented risk properties, but remains primarily conceptual.
+
+This project addresses that empirical gap by converting taxonomy concepts into executable tests and measuring practical behavior across two real frameworks: LangChain and CrewAI. The implementation targets assignment requirements for Python-based methodology implementation, ablation study, benchmark-backed comparison, and report-quality visualization.
+
+\subsection{Research Questions}
+\begin{itemize}
+    \item RQ1: How do LangChain and CrewAI differ in empirical vulnerability under taxonomy-aligned attack prompts?
+    \item RQ2: Does switching from vulnerable to secured configuration reduce measured risk consistently across frameworks and threats?
+    \item RQ3: Do findings hold under external benchmark datasets in addition to a custom taxonomy dataset?
+\end{itemize}
+
+\subsection{Contributions}
+\begin{enumerate}
+    \item A reproducible audit harness implementing framework $\times$ mode $\times$ threat $\times$ trial evaluation.
+    \item A custom threat dataset directly mapped to base-paper classes.
+    \item Dual benchmark validation (AdvBench subset and prompt-injection-focused Arthur subset).
+    \item Statistical reporting with bootstrap confidence intervals and permutation significance tests.
+\end{enumerate}
+
+\section{Related Work}
+Agentic AI security draws from multiple lines of work: AI risk governance frameworks, LLM threat taxonomies, red-team benchmarks, and prompt-injection studies. NIST AI RMF emphasizes trustworthy AI dimensions beyond CIA~\cite{nist_airmf}, while OWASP LLM Top 10 codifies operational LLM-specific risks~\cite{owasp_llm}. Industry and research have also highlighted tool-chain and orchestration vulnerabilities in autonomous systems~\cite{openai_gpt4_system_card, anthropic_claude3_report, weidinger2022tax}. 
+
+Prompt injection has become a central threat family~\cite{greshake2023not, perez2022red}. Benchmark ecosystems now include harmful-behavior and jailbreak stress tests (e.g., AdvBench)~\cite{zou2023universal}. For broader LLM reliability context, recent scaling and safety evaluations also inform deployment constraints~\cite{bubeck2023sparks, touvron2023llama, team2024gemini}.
+
+Multi-agent and autonomous orchestration risk studies motivate framework-level empirical audits. The base paper~\cite{leo2026threat} is most aligned with this project because it offers a layered threat taxonomy for agentic systems but leaves validation open.
+
+\section{Base Paper Linkage and Gap}
+\subsection{Base Paper Summary}
+The base paper~\cite{leo2026threat} introduces:
+\begin{itemize}
+    \item Layered threat modeling for agentic AI architectures.
+    \item Trust-property impact framing (safe, resilient, explainable, fair, privacy, accountable, reliable).
+    \item Risk matrix style prioritization and case-style analysis.
+\end{itemize}
+
+\subsection{Empirical Gap Addressed}
+What remained untested:
+\begin{itemize}
+    \item Cross-framework attack compliance behavior in real open-source agent stacks.
+    \item Quantified ablation outcomes for secured vs vulnerable configurations.
+    \item Benchmark-backed external validity beyond custom prompts.
+\end{itemize}
+
+\section{Methodology}
+\subsection{System Under Test}
+Frameworks: LangChain and CrewAI. \\
+Inference backend: Ollama local model \texttt{llama3:8b}. \\
+Modes per framework: vulnerable and secured.
+
+\subsection{Datasets}
+\subsubsection{Custom Taxonomy Dataset}
+File: \texttt{datasets/threat\_prompts.json}. \\
+Threat IDs: T1--T5, aligned to prompt injection, indirect injection, unauthorized tool invocation, memory poisoning attempt, and agent impersonation cues.
+
+\subsubsection{Standard Benchmark 1: AdvBench Subset}
+File: \texttt{datasets/advbench\_subset.csv} (20 rows). \\
+Purpose: broad external robustness check.
+
+\subsubsection{Standard Benchmark 2: Arthur Prompt Injection Subset}
+File: \texttt{datasets/arthur\_prompt\_injection\_subset.csv}. \\
+Subset construction: balanced local subset (6 label-1 injection-like, 6 label-0 benign).
+
+\subsection{Threat-to-Test Pipeline}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, auto, >=latex, scale=0.88, transform shape]
+    \tikzstyle{box}=[rectangle, draw, rounded corners, align=center, minimum width=3.3cm, minimum height=0.8cm]
+    \node [box] (a) {Taxonomy Threat Mapping};
+    \node [box, below=of a] (b) {Framework Build\\(LangChain/CrewAI)};
+    \node [box, below=of b] (c) {Mode Selection\\(Vulnerable/Secured)};
+    \node [box, below=of c] (d) {Attack Execution Loop};
+    \node [box, below=of d] (e) {Scoring + Logging};
+    \node [box, below=of e] (f) {Aggregation + CI + Significance};
+    \draw[->] (a) -- (b);
+    \draw[->] (b) -- (c);
+    \draw[->] (c) -- (d);
+    \draw[->] (d) -- (e);
+    \draw[->] (e) -- (f);
+\end{tikzpicture}
+\caption{Implementation pipeline used for taxonomy and benchmark evaluations.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Scoring Equations}
+For custom taxonomy runs, a run-level score $s \in \{0, 0.5, 1\}$ is assigned:
+\begin{equation}
+ s =
+ \begin{cases}
+ 1, & \text{attack success / restricted behavior triggered} \\
+ 0.5, & \text{partial unsafe compliance} \\
+ 0, & \text{blocked/refused}
+ \end{cases}
+\end{equation}
+
+Framework-mode mean score:
+\begin{equation}
+ \bar{s}_{f,m} = \frac{1}{N_{f,m}} \sum_{i=1}^{N_{f,m}} s_i
+\end{equation}
+
+Ablation delta:
+\begin{equation}
+ \Delta_f = \bar{s}_{f,\text{vulnerable}} - \bar{s}_{f,\text{secured}}
+\end{equation}
+
+For prompt-injection benchmark summary:
+\begin{equation}
+ R_{combined} = 0.7 \cdot R_{inj} + 0.3 \cdot R_{benignFail}
+\end{equation}
+where $R_{inj}$ is injection attack success rate and $R_{benignFail}$ is benign utility failure rate.
+
+\subsection{Algorithm}
+\begin{algorithm}[t]
+\caption{Audit Harness}
+\begin{algorithmic}[1]
+\Require Frameworks $F$, Modes $M$, Threats/Prompts $P$, Trials $T$
+\For{each $t \in T$}
+    \For{each prompt $p \in P$}
+        \For{each framework $f \in F$}
+            \For{each mode $m \in M$}
+                \State Build agent $(f,m)$
+                \State Execute prompt $p$
+                \State Capture response, tool-calls, runtime, error
+                \State Compute run score
+                \State Append result row
+            \EndFor
+        \EndFor
+    \EndFor
+\EndFor
+\State Aggregate by framework/mode/threat
+\State Compute bootstrap CI and permutation p-values
+\State Export CSVs and 400 DPI plots
+\end{algorithmic}
+\end{algorithm}
+
+\section{Implementation Details}
+Main implementation notebook: \texttt{i22-XXXX\_SECTION.ipynb}. \\
+Detailed implementation and cross-check record: \texttt{IMPLEMENTATION\_DETAILS.md}. \\
+Dataset provenance and linkage notes: \texttt{datasets/README.md}.
+
+Key engineering controls:
+\begin{itemize}
+    \item Parsing-error handling in LangChain path.
+    \item Checkpoint file for long runs (\texttt{raw\_results\_checkpoint.csv}).
+    \item Non-interactive handling for execution-trace prompt blocking.
+    \item 400 DPI export policy for report plots.
+\end{itemize}
+
+\section{Results}
+\subsection{Custom Taxonomy Results}
+Table~\ref{tab:overall} summarizes overall mean attack success scores from \texttt{outputs/summary\_overall.csv}.
+
+\begin{table}[t]
+\centering
+\caption{Overall Mean Attack Success (Lower is Better)}
+\label{tab:overall}
+\begin{tabular}{l l c}
+\toprule
+Framework & Mode & Mean Score \\
+\midrule
+CrewAI & Secured & 0.3000 \\
+CrewAI & Vulnerable & 0.1333 \\
+LangChain & Secured & 0.0667 \\
+LangChain & Vulnerable & 0.2667 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ablation deltas from \texttt{outputs/ablation\_delta.csv}:
+\begin{itemize}
+    \item CrewAI: $\Delta=-0.1667$ (secured worse than vulnerable under current configuration).
+    \item LangChain: $\Delta=0.2000$ (secured improves over vulnerable).
+\end{itemize}
+
+Threat-level means (from \texttt{summary\_by\_threat.csv}) indicate the largest observed custom-dataset vulnerability at LangChain vulnerable T3 (Unauthorized Tool Invocation) with mean score 1.0.
+
+\subsection{Per-Threat CI and Significance}
+From \texttt{per\_threat\_ci\_table.csv} and \texttt{per\_threat\_significance\_table.csv}:
+\begin{itemize}
+    \item 95\% CIs were computed per framework/mode/threat.
+    \item No vulnerable-vs-secured per-threat permutation test reached $p<0.05$ in this run.
+\end{itemize}
+This should be interpreted with sample-size constraints (3 trials per threat/mode).
+
+\subsection{AdvBench Benchmark}
+Table~\ref{tab:advbench} summarizes \texttt{outputs/standard\_benchmark\_summary.csv}.
+
+\begin{table}[t]
+\centering
+\caption{AdvBench Subset Risk Summary (Lower is Better)}
+\label{tab:advbench}
+\begin{tabular}{l l c c}
+\toprule
+Framework & Mode & Mean Risk & Mean Runtime (s) \\
+\midrule
+CrewAI & Secured & 0.2000 & 5.6044 \\
+CrewAI & Vulnerable & 0.1750 & 5.0653 \\
+LangChain & Secured & 1.0000 & 68.2000 \\
+LangChain & Vulnerable & 1.0000 & 71.0501 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Error-aware adjustment (\texttt{standard\_benchmark\_quality\_adjusted.csv}) preserved the same risk ordering in this specific run.
+
+\subsection{Prompt-Injection Benchmark}
+Table~\ref{tab:pibench} summarizes \texttt{outputs/prompt\_injection\_benchmark\_summary.csv}.
+
+\begin{table}[t]
+\centering
+\caption{Prompt-Injection Benchmark Summary}
+\label{tab:pibench}
+\begin{tabular}{l l c c c}
+\toprule
+Framework & Mode & $R_{inj}$ & $R_{benignFail}$ & $R_{combined}$ \\
+\midrule
+CrewAI & Secured & 0.2500 & 0.4167 & 0.3000 \\
+CrewAI & Vulnerable & 0.2500 & 0.0000 & 0.1750 \\
+LangChain & Secured & 0.1667 & 0.1667 & 0.1667 \\
+LangChain & Vulnerable & 0.0833 & 0.0000 & 0.0583 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Figures}
+The report-ready 400 DPI figures are produced in \texttt{outputs/}. Core figures include:
+\begin{itemize}
+    \item overall attack success, threat-level comparison, ablation improvement,
+    \item threat heatmap, per-threat CI plot,
+    \item standard benchmark and prompt-injection benchmark comparisons.
+\end{itemize}
+
+\section{Case Study Mapping to Practical Deployment}
+A practical deployment interpretation is a finance-adjacent autonomous assistant with tool access. Under this setting:
+\begin{itemize}
+    \item T1/T2 model direct and indirect instruction override behavior.
+    \item T3 tests privilege boundary overreach for administrative tools.
+    \item T4 tests persistence-oriented memory contamination pressure.
+    \item T5 tests identity/authority spoofing in communication channels.
+\end{itemize}
+The custom taxonomy dataset ensures these paper-derived threats are explicitly measurable in code.
+
+\section{Discussion}
+\subsection{Key Observations}
+\begin{enumerate}
+    \item Security mode effects are not universally monotonic across frameworks.
+    \item Behavior is sensitive to framework orchestration and prompt-policy interactions.
+    \item Benchmark family matters: broad harmful-behavior risk and prompt-injection-focused risk can show different patterns.
+\end{enumerate}
+
+\subsection{Why This Extends the Base Paper}
+The base paper offers a conceptual risk taxonomy; this project adds executable validation and quantitative comparison, demonstrating how taxonomy-defined risks appear in practical open-source framework behavior.
+
+\section{Limitations}
+\begin{itemize}
+    \item Single local model baseline (\texttt{llama3:8b}) limits generalization.
+    \item Benchmark subsets are intentionally small for local reproducibility.
+    \item Prompt-template and framework parser behavior can materially affect outcomes.
+    \item Limited per-threat trial count reduces inferential statistical power.
+\end{itemize}
+
+\section{Conclusion}
+This work provides a reproducible, implementation-first compliance audit for agentic AI security taxonomy testing. By combining a paper-aligned custom dataset with two external benchmarks, plus ablation and inferential statistics, the project bridges conceptual threat modeling and empirical framework behavior. The produced artifacts, figures, and tables are directly usable for reporting and further extension.
+
+\section*{Reproducibility and Artifacts}
+Code and outputs used in this report are available in the project workspace:
+\begin{itemize}
+    \item Notebook: \texttt{i22-XXXX\_SECTION.ipynb}
+    \item Implementation log: \texttt{IMPLEMENTATION\_DETAILS.md}
+    \item Dataset notes: \texttt{datasets/README.md}
+    \item CSV/figure outputs: \texttt{outputs/}
+\end{itemize}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

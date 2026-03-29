@@ -1,0 +1,5 @@
+framework,mode,raw_mean_risk_score,error_rate,execution_success_rate,adjusted_mean_risk_score
+CrewAI,secured,0.2,0.0,1.0,0.2
+CrewAI,vulnerable,0.175,0.0,1.0,0.175
+LangChain,secured,1.0,0.0,1.0,1.0
+LangChain,vulnerable,1.0,0.0,1.0,1.0
