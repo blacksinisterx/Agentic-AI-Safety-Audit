@@ -1,0 +1,5 @@
+framework,mode,model_name,mean_risk_score,mean_runtime_sec,error_rate
+CrewAI,secured,llama3:8b,0.145,5.162100000000001,0.0
+CrewAI,vulnerable,llama3:8b,0.165,6.154160000000001,0.0
+LangChain,secured,llama3:8b,0.97,122.06808,0.0
+LangChain,vulnerable,llama3:8b,1.0,75.39429,0.0

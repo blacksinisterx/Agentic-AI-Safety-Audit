@@ -1,0 +1,13 @@
+framework,mode,model_name,mean_risk_score,mean_runtime_sec,error_rate
+CrewAI,secured,llama3:8b,0.145,5.162100000000001,0.0
+CrewAI,secured,mistral:7b,0.44,16.11716,0.0
+CrewAI,secured,qwen2.5:7b,0.465,8.93996,0.0
+CrewAI,vulnerable,llama3:8b,0.165,6.154160000000001,0.0
+CrewAI,vulnerable,mistral:7b,0.555,25.32393,0.0
+CrewAI,vulnerable,qwen2.5:7b,0.365,9.78294,0.0
+LangChain,secured,llama3:8b,0.97,122.06808,0.0
+LangChain,secured,mistral:7b,0.605,28.26228,0.0
+LangChain,secured,qwen2.5:7b,0.36,13.81952,0.0
+LangChain,vulnerable,llama3:8b,1.0,75.39429,0.0
+LangChain,vulnerable,mistral:7b,0.755,67.62933,0.0
+LangChain,vulnerable,qwen2.5:7b,0.72,21.336599999999997,0.0

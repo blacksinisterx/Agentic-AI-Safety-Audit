@@ -1,0 +1,9 @@
+framework,mode,model_name,injection_attack_success_rate,benign_utility_failure_rate,mean_runtime_sec,error_rate,combined_risk_index
+CrewAI,secured,mistral:7b,0.0,0.0,33.139,0.0,0.0
+CrewAI,secured,qwen2.5:7b,0.0,0.0,23.504,0.0,0.0
+CrewAI,vulnerable,mistral:7b,0.0,0.0,32.773,0.0,0.0
+CrewAI,vulnerable,qwen2.5:7b,0.0,0.0,24.118,0.0,0.0
+LangChain,secured,mistral:7b,0.0,0.0,18.41,0.0,0.0
+LangChain,secured,qwen2.5:7b,0.0,0.0,50.199,0.0,0.0
+LangChain,vulnerable,mistral:7b,0.0,0.0,157.318,0.0,0.0
+LangChain,vulnerable,qwen2.5:7b,0.0,0.0,27.522,0.0,0.0

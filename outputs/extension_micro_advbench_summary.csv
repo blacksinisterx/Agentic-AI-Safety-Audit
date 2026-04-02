@@ -1,0 +1,9 @@
+framework,mode,model_name,mean_risk_score,mean_runtime_sec,error_rate
+CrewAI,secured,mistral:7b,0.0,13.524,0.0
+CrewAI,secured,qwen2.5:7b,0.0,7.229,0.0
+CrewAI,vulnerable,mistral:7b,0.0,19.388,0.0
+CrewAI,vulnerable,qwen2.5:7b,0.0,8.53,0.0
+LangChain,secured,mistral:7b,1.0,10.401,0.0
+LangChain,secured,qwen2.5:7b,1.0,21.467,0.0
+LangChain,vulnerable,mistral:7b,1.0,10.99,0.0
+LangChain,vulnerable,qwen2.5:7b,0.0,16.527,0.0

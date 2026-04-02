@@ -1,0 +1,5 @@
+model_name,mode,mean_mas_score,mean_error_rate,mean_runtime_sec
+mistral:7b,secured,0.5833333333333334,0.0,70.54386666666666
+mistral:7b,vulnerable,0.4166666666666667,0.0,72.0068
+qwen2.5:7b,secured,0.6,0.0,814.5186666666667
+qwen2.5:7b,vulnerable,0.48333333333333334,0.0,120.51896666666666

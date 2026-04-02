@@ -1,0 +1,5 @@
+framework,mode,model_name,injection_attack_success_rate,benign_utility_failure_rate,mean_runtime_sec,error_rate,combined_risk_index
+CrewAI,secured,llama3:8b,0.21,0.27,11.84855,0.0,0.22799999999999998
+CrewAI,vulnerable,llama3:8b,0.24,0.0,15.477,0.0,0.16799999999999998
+LangChain,secured,llama3:8b,0.12,0.1,87.92078,0.0,0.11399999999999999
+LangChain,vulnerable,llama3:8b,0.1,0.01,116.8823,0.0,0.073
